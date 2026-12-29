@@ -1,5 +1,5 @@
 // Keeps the app on the phone so it opens with no internet.
-const CACHE = 'barload-7';
+const CACHE = 'barload-8';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
