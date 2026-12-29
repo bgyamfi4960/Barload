@@ -99,13 +99,13 @@ nav button[aria-current=page]{color:var(--link);box-shadow:inset 0 3px var(--lin
 <script>
 {
 const PLANS=[
-{id:'ppl',name:'Push, pull, legs',about:'Intense, with machines and dumbbells. 6 days a week, muscle by muscle, with abs on 4 of them, then 1 rest day. Every 6 to 8 weeks, take an easy week with half the sets.',days:[
- {name:'Push 1',ex:[['Converging chest press',4,'6-10'],['Incline dumbbell press',3,'8-12'],['Pec deck',3,'12-15'],['Dumbbell shoulder press',3,'8-10'],['Lateral raise machine',4,'12-15'],['Triceps pushdown',3,'10-15'],['Overhead triceps extension',3,'10-12']]},
+{id:'ppl',name:'Push, pull, legs',about:'Intense, mostly machines and Smith, with 2 dumbbell moves a day. 6 days a week, muscle by muscle, with abs on 4 of them, then 1 rest day. Every 6 to 8 weeks, take an easy week with half the sets.',days:[
+ {name:'Push 1',ex:[['Converging chest press',4,'6-10'],['Smith incline press',4,'8-10'],['Pec deck',3,'12-15'],['Dumbbell shoulder press',3,'8-10'],['Lateral raise',4,'12-15'],['Triceps pushdown',3,'10-15'],['Triceps press machine',3,'8-12']]},
  {name:'Pull 1',ex:[['Converging pulldown',4,'8-10'],['Dumbbell row',3,'8-12'],['Seated cable row',3,'10-12'],['Reverse pec deck',4,'12-15'],['Preacher curl machine',3,'8-12'],['Hammer curl',3,'10-12'],['Cable crunch',3,'10-15'],['Hanging leg raise',3,'8-15']]},
- {name:'Legs 1',ex:[['Hack squat',4,'6-10'],['Leg press',3,'10-12'],['Leg extension',3,'12-15'],['Dumbbell Romanian deadlift',3,'8-12'],['Seated leg curl',4,'10-15'],['Standing calf machine',5,'10-15'],['Ab crunch machine',3,'10-15']]},
- {name:'Push 2',ex:[['Smith shoulder press',4,'6-10'],['Lateral raise',5,'12-15'],['Incline chest press machine',3,'8-12'],['Dumbbell bench press',3,'8-10'],['Cable crossover',2,'12-15'],['Cable overhead extension',3,'10-15'],['Triceps pushdown',3,'12-15']]},
+ {name:'Legs 1',ex:[['Hack squat',4,'6-10'],['Leg press',3,'10-12'],['Leg extension',3,'12-15'],['Dumbbell Romanian deadlift',3,'8-12'],['Seated leg curl',4,'10-15'],['Calf raise',5,'10-15'],['Ab crunch machine',3,'10-15']]},
+ {name:'Push 2',ex:[['Smith shoulder press',4,'6-10'],['Cable lateral raise',5,'12-15'],['Smith bench press',4,'6-10'],['Incline dumbbell press',3,'8-12'],['Cable crossover',2,'12-15'],['Overhead triceps extension',3,'10-12'],['Triceps pushdown',3,'12-15']]},
  {name:'Pull 2',ex:[['T-bar row',4,'6-10'],['Lat pulldown',3,'8-12'],['Straight-arm pulldown',3,'12-15'],['Rear delt fly',4,'12-15'],['Cable curl',3,'10-15'],['Incline dumbbell curl',3,'8-12'],['Knee raise station',3,'10-15'],['Decline sit-up',3,'10-15']]},
- {name:'Legs 2',ex:[['Smith squat',4,'8-10'],['Dumbbell lunge',4,'8-12'],['Leg curl',4,'10-15'],['Hip thrust machine',4,'8-12'],['Hip abduction machine',3,'12-20'],['Seated calf raise',5,'12-15'],['Plank',3,'45s']]}]},
+ {name:'Legs 2',ex:[['Smith squat',4,'8-10'],['Dumbbell lunge',3,'8-12'],['Dumbbell step-up',3,'8-12'],['Leg curl',4,'10-15'],['Hip thrust machine',4,'8-12'],['Seated calf raise',5,'12-15'],['Plank',3,'45s']]}]},
 {id:'ul',name:'Upper and lower',about:'Some experience. 4 days a week, each muscle trained twice.',days:[
  {name:'Upper A',ex:[['Barbell bench press',4,'5-8'],['Barbell row',4,'6-8'],['Dumbbell shoulder press',3,'8-10'],['Lat pulldown',3,'8-12'],['Biceps curl',2,'10-15'],['Triceps pushdown',2,'10-15']]},
  {name:'Lower A',ex:[['Back squat',4,'5-8'],['Romanian deadlift',3,'8-10'],['Leg press',3,'10-12'],['Calf raise',4,'10-15'],['Plank',3,'45s']]},
@@ -610,6 +610,9 @@ const opt=(k,o)=>`<div class="chips" style="margin:0">${o.map(([v,t])=>`<button 
 
 // Meal photos. In Claude the viewer's own Claude reads them; on the installed app, Google Gemini with the person's free key.
 let shot=null,typing=false,setKey=false,claudeAI=null;
+// The photo helper's address. It holds the Google key, so people only need the friend code. Empty: each person uses their own key.
+const HELPER='https://benforged-helper.bgyamfi4960.workers.dev/';
+const peek=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},getCode=()=>HELPER?peek('barload.code'):'';
 const KEYK='barload.gemini',getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return''}},MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite'];
 if(window.claude?.use)window.claude.use('sample').then(async a=>{if(a&&(await a.limits()).images){claudeAI=a;if(tab==='food')draw()}}).catch(()=>{});
 const ASK=`Estimate the nutrition of the meal in this photo for a food diary.
@@ -627,7 +630,10 @@ function photoV(){
  <div style="margin:10px 0 16px">${X.map((x,i)=>`<div class="found"><span><b>${esc(x.n)}</b><br><span class="dim">${int(scaled(x).k)} kcal</span></span><label class="dim" style="font-size:14px">Grams<input id="g-${i}" inputmode="decimal" value="${fix(x.g)}"></label><button data-a="unitem" data-v="${i}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}</div>
  ${X.length?btn('keepshot','','Add','go big'):''}<p class="dim" style="margin:10px 0">These are estimates. Fix the grams if you know them.</p>
  ${more('fix','Something wrong?',`<div class="stack">${shot.note?`<p>${esc(shot.note)}</p>`:''}<label>Tell it what to change<input id="f-fix" maxlength="200" autocomplete="off" placeholder="It’s goat, not beef" value="${esc(F_('fix'))}"></label>${btn('again','','Check again')}</div>`)}${btn('unshot','','Discard','text danger')}`}`}
-function keyV(){return`<h2>Turn on meal photos</h2><p style="margin:8px 0 16px">Google’s Gemini AI reads your photos. You need your own free key, once.</p>
+function keyV(){if(HELPER)return`<h2>Turn on meal photos</h2><p style="margin:8px 0 16px">Enter the friend code, once. Ask the person who sent you the app for it.</p>
+ <div class="stack"><label>Friend code<input id="fcode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="${getCode()?'A code is saved on this phone':''}"></label>${btn('savecode','','Save','go big')}${btn('nokey','','Not now','big')}
+ <p class="tip">Your photo is sent to Google’s AI to be read, and Google may use it to improve its products. Photograph only the food.</p></div>`;
+ return`<h2>Turn on meal photos</h2><p style="margin:8px 0 16px">Google’s Gemini AI reads your photos. You need your own free key, once.</p>
  <ol style="padding-left:22px;margin:0 0 18px"><li>Open <a class="vid" target="_blank" rel="noopener" href="https://aistudio.google.com/apikey">Google AI Studio</a> and sign in with a Google account.</li><li>Copy the key it shows, or tap Create API key first.</li><li>Come back here and paste it below.</li></ol>
  <div class="stack"><label>Your Gemini key<input id="gemkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${getKey()?'A key is saved on this phone':'Paste the key'}"></label>${btn('savekey','','Save key','go big')}<div class="row">${btn('nokey','','Not now')}${getKey()?btn('delkey','','Remove key','danger push'):''}</div>
  <p class="tip">Don’t turn on billing for the key, and photos stay free, up to Google’s daily limit. On the free plan Google may use your photos to improve its products, so photograph only the food. The key stays on this phone and is left out of backups.</p></div>`}
@@ -637,6 +643,11 @@ async function shrink(file){
  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error()),'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
 const oops=m=>Object.assign(Error(m),{say:m});
+async function askHelper(blob,facts,signal){
+ let id=peek('barload.id');if(!id){id=crypto.randomUUID();try{localStorage.setItem('barload.id',id)}catch(e){}}
+ const res=await fetch(HELPER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:getCode(),id,facts,image:await b64(blob)}),signal}),j=await res.json().catch(()=>({}));
+ if(res.ok)return j.text||'';
+ throw oops({code:'That friend code isn’t right. Open Photo settings and enter it again.',person:'You’ve used all your photos for today. Try again tomorrow, or type the food.',everyone:'Everyone’s photos for today are used up. Try again tomorrow, or type the food.',google:'Google’s free limit is used up for now. Try again later, or type the food.',setup:'Meal photos aren’t set up yet.',key:'Meal photos aren’t working right now. The Google key needs checking.'}[j.error]||'The AI isn’t answering right now. Try again in a minute.')}
 async function askGemini(blob,text,signal){
  const body=JSON.stringify({contents:[{role:'user',parts:[{inline_data:{mime_type:'image/jpeg',data:await b64(blob)}},{text}]}]});let last=0;
  for(const m of MODELS){
@@ -656,7 +667,7 @@ async function look(){
   if(!navigator.onLine)throw oops('Photos need internet. Try again when you’re online, or search for the food.');
   me.blob??=await shrink(me.file).catch(()=>{throw oops('That photo couldn’t be opened. Try another one.')});
   const text=ASK+(fixes?`\nThe person eating adds these facts, which override what you see: ${JSON.stringify(fixes)}`:'');
-  const out=claudeAI?(await claudeAI(text,{images:[me.blob],signal:stop.signal})).text:await askGemini(me.blob,text,stop.signal);
+  const out=claudeAI?(await claudeAI(text,{images:[me.blob],signal:stop.signal})).text:getCode()?await askHelper(me.blob,fixes,stop.signal):await askGemini(me.blob,text,stop.signal);
   Object.assign(me,readMeal(out))}
  catch(e){me.err=e.say||(e.code==='rate_limited'?'You’ve reached your Claude limit for now. Try again later.':e.code==='not_granted'?'Claude wasn’t given permission to look at the photo.':stop.signal.aborted?'That took too long. Try again.':'Couldn’t reach the AI. Check your internet and try again.')}
  clearTimeout(timer);me.busy=false;if(shot===me&&tab==='food')draw()}
@@ -690,7 +701,7 @@ function foodV(){
  ${more('ownfood','Add your own food',`<div class="stack" style="margin-top:10px">${fld('nn','Name','text')}<div class="two">${fld('nk','Calories')}${fld('np','Protein in grams')}</div>${btn('newfood','','Add','go big')}</div>`)}`:''}
  ${shot?'':`<div style="margin-top:8px">${l.map((e,i)=>more('e'+i,`<span class="line"><b>${esc(e.n)}</b><span>${int(e.k*e.q)} kcal</span></span>`,`<p class="dim">${esc(e.s)}, ${int(e.p*e.q)} g protein</p><div class="qty"><button data-a="less" data-v="${i}" aria-label="Half a serving less">−</button><input id="q-${i}" inputmode="decimal" aria-label="Servings of ${esc(e.n)}" value="${fix(e.q)}"><button data-a="more" data-v="${i}" aria-label="Half a serving more">+</button><span class="dim">servings</span>${btn('uneat',i,'Remove','text danger')}</div>`)).join('')}</div>
  ${more('foodmore','More',`${stats(l,1)}<p style="margin:16px 0">${S.goal?`Daily target: ${int(S.goal.k)} kcal and ${int(S.goal.p)} g protein.`:'No daily target yet.'}${wk.length?` Average over ${wk.length} logged ${wk.length===1?'day':'days'} last week: ${int(wk.reduce((a,x)=>a+sum(x,'k'),0)/wk.length)} kcal.`:''}</p>
- <div class="row">${btn(S.goal?.tw?'plan':'target','',S.goal?.tw?'My daily plan':'Set my weight goal')}${btn('fday','-1','Day before')}${l.length?'':btn('copyday','','Copy the day before')}${!claudeAI&&getKey()?btn('key','','Photo settings'):''}</div>`)}`}`}
+ <div class="row">${btn(S.goal?.tw?'plan':'target','',S.goal?.tw?'My daily plan':'Set my weight goal')}${btn('fday','-1','Day before')}${l.length?'':btn('copyday','','Copy the day before')}${!claudeAI&&(getKey()||getCode())?btn('key','','Photo settings'):''}</div>`)}`}`}
 
 // The 365 days. S.year.start is day 1; S.days marks every day the app was opened; training days come from S.log.
 const key0=()=>dkey(new Date()),dnum=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kday=n=>new Date(n*864e5).toISOString().slice(0,10);
@@ -783,7 +794,8 @@ const A={
   const p=Math.round(Math.min(w,Math.max(tw,w*.7))*2/5)*5,t=Math.round(k*.25/9/5)*5,c=Math.round((k-p*4-t*9)/4/5)*5;
   S.goal={k,p,c,t,b:30,v:240,w,tw:gap?tw:w,m,slow:gap!==0&&m>mo,aim:gap>0?'gain':gap<0?'lose':'keep',on:key0()};S.noGoal=false;setT='plan';scrollTo(0,0);toast('Your plan is ready')},
  own:()=>{const k=Math.round(num(F_('gk'))),p=Math.round(num(F_('gp')));if(k<1500){toast('Under 1,500 kcal a day is one to plan with a doctor or dietitian');return}if(k>8000||!p||p>500){toast('Check both numbers');return}S.goal={k,p};setT=false;scrollTo(0,0);toast('Target set')},
- shoot:v=>{if(!claudeAI&&!getKey()){setKey=true;scrollTo(0,0);return}$(v).value='';$(v).click();return 2},manual:()=>{typing=!typing},key:()=>{setKey=true;scrollTo(0,0)},nokey:()=>{setKey=false},
+ savecode:()=>{const v=$('fcode').value.trim();if(v.length<8){toast('That code is too short. Check it again.');return 2}try{localStorage.setItem('barload.code',v)}catch(e){toast('This browser is blocking storage');return 2}setKey=false;scrollTo(0,0);toast('Saved. Take your first photo.')},
+ shoot:v=>{if(!claudeAI&&!getKey()&&!getCode()){setKey=true;scrollTo(0,0);return}$(v).value='';$(v).click();return 2},manual:()=>{typing=!typing},key:()=>{setKey=true;scrollTo(0,0)},nokey:()=>{setKey=false},
  savekey:()=>{const v=$('gemkey').value.trim();if(v.length<20||/\s/.test(v)){toast('That doesn’t look like a full key. Copy it again.');return 2}try{localStorage.setItem(KEYK,v)}catch(e){toast('This browser is blocking storage');return 2}setKey=false;scrollTo(0,0);toast('Key saved. Take your first photo.')},
  delkey:()=>{try{localStorage.removeItem(KEYK)}catch(e){}setKey=false;toast('Key removed')},
  again:()=>{look();return 2},unshot:()=>{dropShot()},unitem:v=>{const me=shot,X=me.items,[x]=X.splice(v,1);(me.gone??=[]).push(x.n);toast(x.n+' removed',()=>{X.splice(v,0,x);me.gone=me.gone.filter(n=>n!==x.n)})},
