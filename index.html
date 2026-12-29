@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Barload workout tracker</title>
-<meta name="claude:search" content="A phone workout tracker with ready-made gym and home training plans. Follow a 6-day push, pull, legs week, see every exercise for a muscle together, and tick each one when it is done. Each exercise has a moving drawing that shows how to do it. A drawn barbell on a blue band gains a plate for every muscle finished. A food tab estimates calories, protein, carbs, fat, fibre and vegetables from a photo of a meal. Also a gym log, calorie counter, lifting diary or fitness app with history, personal bests and backup.">
+<meta name="claude:search" content="A phone workout tracker with ready-made gym and home training plans. Follow a 6-day push, pull, legs week, or train one muscle at beginner, intermediate or advanced level, and tick each one when it is done. Each exercise shows a realistic 3D figure at the start and finish. A drawn barbell on a blue band gains a plate for every muscle finished. A food tab estimates calories, protein, carbs, fat, fibre and vegetables from a photo of a meal. Also a gym log, calorie counter, lifting diary or fitness app with history, personal bests and backup.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1746b5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,6 +59,12 @@ main{padding-top:22px}
 .found{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.found input{text-align:center}.found button{padding:0;font-size:20px}
 .busy{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.busy i{display:block;height:100%;width:40%;background:var(--link);animation:go 1.2s infinite alternate ease-in-out}@keyframes go{to{transform:translateX(150%)}}
 .xr{display:grid;grid-template-columns:104px minmax(0,1fr) 60px;gap:12px;align-items:center;padding-top:14px}.xr .fig{margin:0}.xr .fig svg{height:86px}.xr b{font-size:17px;line-height:1.3}
+.pic{position:relative;background:#050608;height:240px;overflow:hidden}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.pic img+img{animation:swap 3s infinite}@keyframes swap{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+.pic img+img{background:#050608}.pic.still img{position:static;width:50%}.pic.still img+img{animation:none}
+.xr .pic{height:104px}.lv-row .pic{height:88px}.xr .pic.still img+img,.lv-row .pic.still img+img{display:none}.xr .pic.still img,.lv-row .pic.still img{width:100%}
+.pills{display:flex;gap:8px;overflow-x:auto;margin-inline:-18px;padding:2px 18px 8px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}.pills button{flex:none;border-radius:22px;padding-inline:20px}.pills [aria-pressed=true]{background:var(--blue);color:#fff}
+.lv-row{display:grid;grid-template-columns:88px minmax(0,1fr) 24px;gap:14px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}.lv-row b,.lv-row .dim{display:block}.lv-row b{font-size:18px}.lv-row .fig{margin:0}.lv-row .fig svg{height:73px}.lv-row>svg{width:24px;height:24px;color:var(--dim)}
+.xr.two{grid-template-columns:104px minmax(0,1fr);padding-bottom:14px;border-bottom:1px solid var(--line)}.xr.two+button{margin-top:20px}
 .box{padding:0;width:60px;height:60px;border:2px solid var(--line);background:none}.box svg{width:28px;height:28px;display:block;margin:auto;opacity:.3}.box[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#10182b}.box[aria-pressed=true] svg{opacity:1}
 .xd{padding:4px 0 10px}.xd summary{min-height:44px;color:var(--dim);font-weight:400;justify-content:flex-start}
 .push-it{font-weight:650;margin-top:6px}
@@ -150,7 +156,7 @@ Object.assign(TIPS,{
 "Converging shoulder press": "Handles start at about ear height. Press up without arching your back off the pad.",
 "Smith shoulder press": "Bar just in front of your face. Lower to chin height, then press up. Set the stops first.",
 "Lateral raise machine": "Pads against your upper arms. Lift with your elbows to shoulder height, lower slowly.",
-"Cable lateral raise": "Pulleys at the bottom, cables crossed. Raise to shoulder height and lower slowly.",
+"Cable lateral raise": "Pulley at the bottom. Raise one arm to shoulder height and lower slowly. Count reps per arm.",
 "Reverse pec deck": "Face the pad, handles at shoulder height. Open your arms wide without shrugging.",
 "Triceps press machine": "Elbows close to your sides. Push the handles down until your arms are straight.",
 "Cable overhead extension": "Face away from the cable. Keep your elbows by your head and straighten your arms forward.",
@@ -178,10 +184,38 @@ Object.assign(TIPS,{
 "Knee raise station": "Forearms on the pads, back against the rest. Lift your knees high and lower slowly.",
 "Decline sit-up": "Hook your feet. Curl up one part of your back at a time, lower slowly. Hold a plate to make it harder."
 });
-const MUSCLES={Chest:['Converging chest press','Incline chest press machine','Smith bench press','Smith incline press','Pec deck','Cable crossover','Dip','Barbell bench press','Dumbbell bench press','Incline dumbbell press','Chest fly','Push-up'],Shoulders:['Converging shoulder press','Smith shoulder press','Lateral raise machine','Cable lateral raise','Dumbbell shoulder press','Lateral raise','Pike push-up'],'Rear shoulders':['Reverse pec deck','Face pull'],Triceps:['Triceps press machine','Cable overhead extension','Triceps pushdown','Overhead triceps extension','Chair dip'],Back:['Converging pulldown','Chest-supported row machine','T-bar row','Straight-arm pulldown','Pull-up','Barbell row','Dumbbell row','Seated cable row','Lat pulldown','Superman hold'],Biceps:['Preacher curl machine','Cable curl','Biceps curl','Hammer curl'],Quads:['Hack squat','Pendulum squat','Smith squat','Back squat','Goblet squat','Bodyweight squat','Leg press','Leg extension','Split squat','Reverse lunge'],Hamstrings:['Seated leg curl','Back extension','Romanian deadlift','Deadlift','Leg curl'],Glutes:['Hip thrust machine','Glute kickback machine','Hip abduction machine','Glute bridge','Single-leg glute bridge'],Calves:['Standing calf machine','Seated calf raise','Calf raise'],'Inner thighs':['Hip adduction machine'],Abs:['Cable crunch','Ab crunch machine','Hanging leg raise','Knee raise station','Decline sit-up','Plank','Side plank','Dead bug']};
-const HEAVY=new Set(['Converging chest press','Incline chest press machine','Smith bench press','Smith incline press','Dip','Converging shoulder press','Smith shoulder press','Chest-supported row machine','T-bar row','Pull-up','Hack squat','Pendulum squat','Smith squat','Hip thrust machine','Barbell bench press','Dumbbell bench press','Incline dumbbell press','Dumbbell shoulder press','Barbell row','Dumbbell row','Back squat','Leg press','Romanian deadlift','Deadlift','Split squat']);
+Object.assign(TIPS,{
+"Crunch": "Knees bent, lower back down. Curl your ribs toward your hips and lower slowly. Don’t pull your neck.",
+"Bicycle crunch": "Bring one elbow toward the opposite knee as the other leg straightens. Go slowly.",
+"Lying leg raise": "Press your lower back into the floor. Lower your legs only as far as it stays there.",
+"Mountain climber": "Hands under shoulders, hips level. Drive one knee in at a time.",
+"V-up": "Lift your legs and chest together and reach for your toes. Lower with control.",
+"Toes to bar": "Hang, brace, and lift your feet to the bar without swinging.",
+"Dragon flag": "Hold the bench behind your head. Keep your body straight from shoulders to feet and lower slowly. Bend your knees to make it easier.",
+"Ab wheel rollout": "From your knees, roll out only as far as your back stays flat, then pull back.",
+"Hollow hold": "Lower back pressed down, arms and legs off the floor. Hold and breathe.",
+"Incline push-up": "Hands on a bench, body straight. Lower your chest to the edge and press up.",
+"Decline push-up": "Feet on a bench, hands on the floor. Keep your hips from sagging.",
+"Weighted dip": "Add weight with a belt. Lower until your elbows reach about 90 degrees, no deeper.",
+"Barbell curl": "Elbows still at your sides. No swinging, lower slowly.",
+"Chin-up": "Palms facing you. Pull until your chin passes the bar, lower all the way.",
+"Close-grip bench press": "Hands about shoulder width, elbows close to your sides. Use safety bars or a spotter.",
+"Skull crusher": "Upper arms still. Bend only at the elbows and lower the bar toward your forehead. Use a spotter when it’s heavy.",
+"Diamond push-up": "Hands together under your chest, elbows close. Keep your body straight.",
+"Barbell overhead press": "Squeeze your glutes and brace. Press the bar straight up and don’t lean back.",
+"Handstand push-up": "Kick up against a wall with a mat under your head. Lower slowly. Only try it once pike push-ups feel easy.",
+"Weighted pull-up": "Add weight with a belt. Chin over the bar, then lower all the way.",
+"Front squat": "Bar on the front of your shoulders, elbows high, chest up. Set the safety bars.",
+"Bulgarian split squat": "Back foot on a bench. Drop straight down and push through your front heel. Count reps per leg.",
+"Nordic curl": "Feet locked in place. Lower your body as slowly as you can and catch yourself with your hands.",
+"Pistol squat": "One leg out in front. Sit down slowly and stand back up. Hold something for balance. Count reps per leg.",
+"Thruster": "Front squat down, then use the drive from your legs to press the bar overhead.",
+"Kettlebell swing": "Push your hips back, then snap them forward. Your arms only guide the weight."
+});
+const MUSCLES={Chest:['Incline push-up','Decline push-up','Weighted dip','Converging chest press','Incline chest press machine','Smith bench press','Smith incline press','Pec deck','Cable crossover','Dip','Barbell bench press','Dumbbell bench press','Incline dumbbell press','Chest fly','Push-up'],Shoulders:['Barbell overhead press','Handstand push-up','Converging shoulder press','Smith shoulder press','Lateral raise machine','Cable lateral raise','Dumbbell shoulder press','Lateral raise','Pike push-up'],'Rear shoulders':['Reverse pec deck','Face pull'],Triceps:['Close-grip bench press','Skull crusher','Diamond push-up','Triceps press machine','Cable overhead extension','Triceps pushdown','Overhead triceps extension','Chair dip'],Back:['Weighted pull-up','Converging pulldown','Chest-supported row machine','T-bar row','Straight-arm pulldown','Pull-up','Barbell row','Dumbbell row','Seated cable row','Lat pulldown','Superman hold'],Biceps:['Barbell curl','Chin-up','Preacher curl machine','Cable curl','Biceps curl','Hammer curl'],Quads:['Front squat','Bulgarian split squat','Pistol squat','Thruster','Hack squat','Pendulum squat','Smith squat','Back squat','Goblet squat','Bodyweight squat','Leg press','Leg extension','Split squat','Reverse lunge'],Hamstrings:['Nordic curl','Seated leg curl','Back extension','Romanian deadlift','Deadlift','Leg curl'],Glutes:['Kettlebell swing','Hip thrust machine','Glute kickback machine','Hip abduction machine','Glute bridge','Single-leg glute bridge'],Calves:['Standing calf machine','Seated calf raise','Calf raise'],'Inner thighs':['Hip adduction machine'],Abs:['Crunch','Bicycle crunch','Lying leg raise','Mountain climber','V-up','Toes to bar','Dragon flag','Ab wheel rollout','Hollow hold','Cable crunch','Ab crunch machine','Hanging leg raise','Knee raise station','Decline sit-up','Plank','Side plank','Dead bug']};
+const HEAVY=new Set(['Weighted dip','Barbell curl','Close-grip bench press','Skull crusher','Barbell overhead press','Weighted pull-up','Front squat','Bulgarian split squat','Thruster','Converging chest press','Incline chest press machine','Smith bench press','Smith incline press','Dip','Converging shoulder press','Smith shoulder press','Chest-supported row machine','T-bar row','Pull-up','Hack squat','Pendulum squat','Smith squat','Hip thrust machine','Barbell bench press','Dumbbell bench press','Incline dumbbell press','Dumbbell shoulder press','Barbell row','Dumbbell row','Back squat','Leg press','Romanian deadlift','Deadlift','Split squat']);
 const FAIL=new Set(['Pec deck','Cable crossover','Lateral raise machine','Cable lateral raise','Reverse pec deck','Triceps press machine','Cable overhead extension','Converging pulldown','Straight-arm pulldown','Preacher curl machine','Cable curl','Seated leg curl','Glute kickback machine','Hip abduction machine','Hip adduction machine','Seated calf raise','Standing calf machine','Cable crunch','Ab crunch machine','Chest fly','Lateral raise','Triceps pushdown','Overhead triceps extension','Lat pulldown','Seated cable row','Face pull','Biceps curl','Hammer curl','Leg extension','Leg curl','Calf raise']);
-const push=n=>S.live?.plan!=='ppl'?'':HEAVY.has(n)?'Heavy. Stop with 1 rep left.':FAIL.has(n)?'Last set: go to your limit, then cut the weight by a quarter and go again.':'';
+const push=n=>S.live?.lvl===0?'Stop while you could still do 2 or 3 more.':S.live?.lvl===1?'Stop with 1 or 2 reps left.':S.live?.plan!=='ppl'&&S.live?.lvl!==2?'':HEAVY.has(n)?'Heavy. Stop with 1 rep left.':FAIL.has(n)?'Last set: go to your limit, then cut the weight by a quarter and go again.':'';
 const MUS={};for(const m in MUSCLES)for(const n of MUSCLES[m])MUS[n.toLowerCase()]=m;
 // Animated demos. Each exercise has a start pose (A) and a finish pose (B); limbs keep their length in between.
 // h hip, t torso lean, a/l near arm/leg, a2/l2 far ones: {x,y} reach a point, {r:[dx,dy]} relative to the shoulder,
@@ -265,6 +299,35 @@ Object.assign(FIG,{
 'Knee raise station':{A:{h:[84,75],t:0,l:[4,-14],a:{e:[85,54],h:[107,53]}},B:{h:[84,75],t:0,l:[108,8],a:{e:[85,54],h:[107,53]}},s:'<path d="M74 16V139M74 60H110"/>'},
 'Decline sit-up':{A:{h:[104,98],t:-106,l:{x:150,y:94},a:{r:[-2,-12]}},B:{h:[104,98],t:-15,l:{x:150,y:94},a:{r:[12,4]}},g:[['pad','foot']],s:'<path d="M44 122L114 106M60 119V139M108 108V139M108 118L154 108"/>'}
 });
+const sup={h:[104,128],t:-90,a:{x:90,y:134}},hang={h:[96,83],t:0,l:[12,-48],a:{x:96,y:-4}},barTop='<path d="M84 -5H160V139"/>',up1={h:[106,106],t:-72,a:{x:62,y:135}},nk={e:[70,136],h:[38,137]},wk={e:[80,136],h:[48,137]};
+Object.assign(FIG,{
+'Crunch':{A:P(sup,{l:{x:138,y:134},a:{r:[-2,-12]}}),B:P(sup,{t:-60,l:{x:138,y:134},a:{r:[6,-12]}})},
+'Bicycle crunch':{A:P(sup,{t:-66,a:{r:[5,-12]},l:[156,60],l2:[98,98]}),B:P(sup,{t:-66,a:{r:[5,-12]},l:[98,98],l2:[156,60]})},
+'Lying leg raise':{A:P(sup,{l:[93,93]}),B:P(sup,{l:[176,176]})},
+'Mountain climber':P(pron,{eb:1,A:P(up1,{l:{x:166,y:130},l2:{x:114,y:133}}),B:P(up1,{l:{x:114,y:133},l2:{x:166,y:130}})}),
+'V-up':{A:{h:[102,126],t:-90,a:[262,262],l:[93,93]},B:{h:[102,126],t:-40,a:[118,118],l:[138,138]}},
+'Toes to bar':{A:hang,B:P(hang,{l:[166,172]}),s:barTop},
+'Dragon flag':{A:{h:[84,52],t:-148,l:[148,148],a:{x:36,y:90}},B:{h:[104,87],t:-96,l:[96,96],a:{x:36,y:90}},s:'<path d="M28 101H98M42 101V139M86 101V139"/>'},
+'Ab wheel rollout':{A:{h:[80,104],t:62,l:wk,a:{x:124,y:125}},B:{h:[98,110],t:78,l:wk,a:{x:176,y:125}},g:[['bb','hand']],toe:[-8,1]},
+'Hollow hold':{hold:1,A:{h:[102,129],t:-76,a:[256,256],l:[101,101]},B:{h:[102,129],t:-74,a:[254,254],l:[103,103]}},
+'Incline push-up':P(pron,{eb:1,A:{h:[102,88],t:-47,l:{x:150,y:132},a:{x:66,y:99}},B:{h:[98,101],t:-59,l:{x:150,y:132},a:{x:66,y:99}},s:'<path d="M40 104H82M50 104V139M74 104V139"/>'}),
+'Decline push-up':P(pron,{eb:1,A:{h:[107,93],t:-91,l:{x:169,y:93},a:{x:62,y:135}},B:{h:[104,108],t:-104,l:{x:167,y:93},a:{x:62,y:135}},s:'<path d="M150 104H186M168 104V139"/>'}),
+'Weighted dip':P(FIG.Dip,{g:[['bb','hip']]}),
+'Barbell curl':P(FIG['Biceps curl'],{g:[['bb','hand']]}),
+'Chin-up':P(FIG['Pull-up'],{}),
+'Weighted pull-up':P(FIG['Pull-up'],{g:[['bb','hip']]}),
+'Close-grip bench press':P(FIG['Barbell bench press'],{}),
+'Skull crusher':{A:P(lie,{a:[178,178]}),B:P(lie,{a:[184,268]}),g:[['bb','hand']],s:bench},
+'Diamond push-up':P(FIG['Push-up'],{}),
+'Barbell overhead press':{tall:1,A:P(stand,{a:{r:[10,-4]}}),B:P(stand,{a:{r:[2,-44]}}),g:[['bb','hand']]},
+'Handstand push-up':{A:{h:[104,48],t:180,l:[180,250],a:{x:100,y:135}},B:{h:[104,66],t:180,l:[180,250],a:{x:100,y:135}},s:'<path d="M66 -4V139"/>',toe:[-2,-8]},
+'Front squat':{A:{h:[92,71],t:2,l:{x:94,y:134},a:{r:[10,-1]}},B:{h:[74,106],t:22,l:{x:94,y:134},a:{r:[10,-1]}},g:[['bb','hand']]},
+'Bulgarian split squat':{A:{h:[96,78],t:4,l:{x:120,y:134},l2:{x:54,y:104},a:[0,0]},B:{h:[94,104],t:10,l:{x:120,y:134},l2:{x:54,y:104},a:[0,0]},g:[['db','hand']],s:'<path d="M34 114H66M50 114V139"/>'},
+'Nordic curl':{A:{h:[70,104],t:0,l:nk,a:{r:[10,14]}},B:{h:[96,119],t:56,l:nk,a:{r:[12,14]}},g:[['pad','foot']],toe:[-8,1]},
+'Pistol squat':{A:{h:[94,71],t:2,l:{x:94,y:134},l2:[35,30],a:[60,60]},B:{h:[76,107],t:36,l:{x:94,y:134},l2:[92,86],a:[88,88]}},
+'Thruster':{tall:1,A:{h:[74,106],t:22,l:{x:94,y:134},a:{r:[10,-1]}},B:{h:[92,71],t:0,l:{x:94,y:134},a:{r:[2,-44]}},g:[['bb','hand']]},
+'Kettlebell swing':{A:{h:[76,80],t:60,l:{x:94,y:134},a:[-35,-35]},B:{h:[92,71],t:0,l:{x:94,y:134},a:[85,85]},g:[['db','hand']]}
+});
 const dir=(p,d,n)=>[p[0]+n*Math.sin(d*Math.PI/180),p[1]+n*Math.cos(d*Math.PI/180)];
 function limb(o,s,n1,n2,sg){ // returns [joint, end]
  if(Array.isArray(s)){const m=dir(o,s[0],n1);return[m,dir(m,s[1],n2)]}
@@ -311,22 +374,27 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,STEPS=[...Arra
 function drawFig(name,at){
  const F=FIG[name],ts=at===undefined?STEPS:[at],fr=ts.map(t=>shapes(F,MUS[name.toLowerCase()],t)),n=v=>v.toFixed(1),pts=p=>p.map(q=>n(q[0])+','+n(q[1])).join(' ');
  const an=(k,v)=>new Set(v).size<2?'':`<animate attributeName="${k}" dur="3s" repeatCount="indefinite" values="${v.join(';')}"/>`;
- return`<svg viewBox="8 -8 184 152" aria-hidden="true"><path class="fl" d="M12 141H188"/><g class="st">${F.s||''}${F.front==='top'?`<path d="${F.pad?'M88 80H112':'M84 108H116'}"/>`:F.front==='end'?'<path d="M82 107H118M100 107V139"/>':F.front==='sit'?'<path d="M84 113H116M100 113V139"/>':''}${F.g?.[0]==='smith'?'<path d="M58 -4V139M142 -4V139"/>':''}</g>${fr[0].map(([k,c,p,r],i)=>k==='l'?`<polyline class="${c}" points="${pts(p)}">${an('points',fr.map(f=>pts(f[i][2])))}</polyline>`:
+ return`<svg viewBox="${F.tall?'-8 -34 216 178':'8 -8 184 152'}" aria-hidden="true"><path class="fl" d="M12 141H188"/><g class="st">${F.s||''}${F.front==='top'?`<path d="${F.pad?'M88 80H112':'M84 108H116'}"/>`:F.front==='end'?'<path d="M82 107H118M100 107V139"/>':F.front==='sit'?'<path d="M84 113H116M100 113V139"/>':''}${F.g?.[0]==='smith'?'<path d="M58 -4V139M142 -4V139"/>':''}</g>${fr[0].map(([k,c,p,r],i)=>k==='l'?`<polyline class="${c}" points="${pts(p)}">${an('points',fr.map(f=>pts(f[i][2])))}</polyline>`:
   `<circle class="${c}" r="${r}" cx="${n(p[0])}" cy="${n(p[1])}">${an('cx',fr.map(f=>n(f[i][2][0])))}${an('cy',fr.map(f=>n(f[i][2][1])))}</circle>`).join('')}${F.front==='top'?'<text x="100" y="134" text-anchor="middle">Seen from above</text>':''}</svg>`}
 const figKey=Object.fromEntries(Object.keys(FIG).map(k=>[k.toLowerCase(),k]));
-const figBox=k=>`<div class="fig" role="img" aria-label="Moving drawing of ${esc(k)}">${still&&!FIG[k].hold?drawFig(k,0)+drawFig(k,1):drawFig(k)}</div>`;
+// Realistic start and finish pictures (public domain, CC0), kept in pics.json. The drawings above stand in if that file is missing.
+let PICS=null,picsOff=false;const picUrl={};
+const picSrc=(id,i)=>picUrl[id+i]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(PICS.pics[id][i]),c=>c.charCodeAt(0))],{type:'image/webp'}));
+const figBox=k=>{const id=PICS?.names[k];if(!id)return picsOff||PICS?drawBox(k):'<div class="fig pic"></div>';
+ return`<div class="fig pic${still?' still':''}" role="img" aria-label="${esc(k)}, start and finish">${PICS.pics[id].map((_,i)=>`<img src="${picSrc(id,i)}" alt="" decoding="sync">`).join('')}</div>`};
+const drawBox=k=>`<div class="fig" role="img" aria-label="Moving drawing of ${esc(k)}">${still&&!FIG[k].hold?drawFig(k,0)+drawFig(k,1):drawFig(k)}</div>`;
 const vid=name=>`<a class="vid" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do '+name+' proper form')}">Watch a video</a>`;
 // [muscle, positions of its exercises], in the order the day trains them
 const groups=names=>{const g=new Map;names.forEach((n,i)=>{const m=MUS[n.trim().toLowerCase()]||'Other exercises';g.has(m)?g.get(m).push(i):g.set(m,[i])});return[...g]};
 const KEY='barload.v1',$=i=>document.getElementById(i),main=$('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const blank=()=>({plan:'ppl',next:{},unit:'kg',swaps:{},food:{},myfood:[],goal:null,noGoal:false,form:{},log:[],own:[],live:null,draft:null,rest:0,secs:90});
+const blank=()=>({plan:'ppl',next:{},unit:'kg',swaps:{},mg:'Chest',food:{},myfood:[],goal:null,noGoal:false,form:{},log:[],own:[],live:null,draft:null,rest:0,secs:90});
 let S=blank(),saveOK=true,tab='today',ask='',toastT,wake;
 try{const r=localStorage.getItem(KEY);if(r)S={...blank(),...JSON.parse(r)}}catch(e){saveOK=false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch(e){saveOK=false}};
 const plans=()=>[...PLANS,...S.own],plan=()=>plans().find(p=>p.id===S.plan)||PLANS[0];
 const swapKey=(p,d,n)=>[p.id,d.name,n].join('|'),swapped=(p,d)=>d.ex.map(([n,s,q])=>{const m=S.swaps[swapKey(p,d,n)];return m?[m,s,repsFor(m,q),n]:[n,s,q,n]});
-const TIMED=new Set(['Plank','Side plank','Superman hold']),repsFor=(n,q)=>TIMED.has(n)?(secs(q)?q:'45s'):secs(q)?'10-15':q;
+const TIMED=new Set(['Hollow hold','Mountain climber','Plank','Side plank','Superman hold']),repsFor=(n,q)=>TIMED.has(n)?(secs(q)?q:'45s'):secs(q)?'10-15':q;
 const setSwap=(p,d,orig,n)=>{const k=swapKey(p,d,orig);if(n===orig)delete S.swaps[k];else S.swaps[k]=n};
 const swapList=(i,n,used)=>{const o=(MUSCLES[MUS[n.trim().toLowerCase()]]||[]).filter(x=>!used.includes(x));return o.length?`<div class="chips" style="margin:10px 0">${o.map(x=>btn('swap',i+'|'+x,esc(x))).join('')}</div>`:'<p>No other exercises for this muscle yet.</p>'};
 const dayI=()=>(S.next[plan().id]||0)%plan().days.length;
@@ -343,30 +411,61 @@ function bar(done,total){
 const exDone=e=>!!e.ok;
 // Workouts started in an older version kept a tick for every set.
 const fixLive=()=>{for(const e of S.live?.ex||[])if(e.n===undefined){e.n=e.sets.length||3;e.ok=e.sets.length>0&&e.sets.every(x=>x.ok);e.sets=e.sets.filter(x=>x.ok)}};fixLive();
-const liveG=()=>groups(S.live.ex.map(e=>e.name)),musDone=is=>is.every(i=>exDone(S.live.ex[i]));
+const liveG=()=>S.live.lvl!==undefined?(S.live.ex.length?[[S.live.mg,S.live.ex.map((_,i)=>i)]]:[]):groups(S.live.ex.map(e=>e.name)),musDone=is=>is.every(i=>exDone(S.live.ex[i]));
 const monday=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7).getTime()};
 const left=()=>{const k=S.goal.k-sum(eaten(),'k');return k>0?int(k)+' kcal left.':'Calorie target reached.'};
 function band(){
- const L=S.live,dd=plan().days[dayI()],d=L||{name:dd.name,ex:swapped(plan(),dd)},G=L?liveG():groups(d.ex.map(e=>e[0])),n=G.length,k=L?G.filter(g=>musDone(g[1])).length:0;
- $('title').textContent=tab==='today'?d.name:tab==='plans'?'Plans':tab==='food'?'Food':'History';
+ const L=S.live,dd=plan().days[dayI()],d=L||{name:dd.name,ex:swapped(plan(),dd)},G=L?liveG():groups(d.ex.map(e=>e[0])),flat=L&&L.lvl!==undefined,N=flat?L.ex.length:G.length,k=L?flat?L.ex.filter(exDone).length:G.filter(g=>musDone(g[1])).length:0;
+ $('title').textContent=tab==='today'?(!L&&pick!==null?S.mg:d.name):tab==='plans'?'Plans':tab==='food'?'Food':'History';
  
- $('sub').textContent=tab==='today'?(L?`${k} of ${n} ${n===1?'muscle':'muscles'} done`:plan().name):tab==='food'?(S.goal?left():''):'';$('sub').hidden=!$('sub').textContent;
- $('bar').innerHTML=tab==='today'?bar(k,n):tab==='food'?meter('','Calories',sum(eaten(),'k'),S.goal?.k,'kcal')+meter('p','Protein',sum(eaten(),'p'),S.goal?.p,'g'):'';
+ $('sub').textContent=tab==='today'?(L?`${k} of ${N} ${flat?'exercises':N===1?'muscle':'muscles'} done`:pick!==null?LEVELS[pick]:plan().name):tab==='food'?(S.goal?left():''):'';$('sub').hidden=!$('sub').textContent;
+ $('bar').innerHTML=tab==='today'?(!L&&pick!==null?'':bar(k,N)):tab==='food'?meter('','Calories',sum(eaten(),'k'),S.goal?.k,'kcal')+meter('p','Protein',sum(eaten(),'p'),S.goal?.p,'g'):'';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(tab==='plans'?'history':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 const btn=(a,v,t,c='')=>`<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
 const sure=(id,q,a,v,yes)=>ask===id?`<div class="tip row"><span>${q}</span>${btn(a,v,yes,'danger push')}${btn('ask','','Keep')}</div>`:'';
 const more=(k,t,h)=>`<details data-k="${k}"><summary>${t}</summary>${h}</details>`;
+// Three levels for each muscle, easiest to hardest. Every level has its own exercises.
+const LEVELS=['Beginner','Intermediate','Advanced'];
+const LIB={
+Abs:[[['Crunch',3,'12-15'],['Dead bug',3,'8-10'],['Ab crunch machine',3,'10-15'],['Plank',3,'30s']],
+ [['Bicycle crunch',3,'15-20'],['Lying leg raise',3,'10-15'],['Cable crunch',3,'10-15'],['Mountain climber',3,'30s'],['Side plank',3,'30s']],
+ [['Toes to bar',4,'8-12'],['Dragon flag',4,'5-8'],['Ab wheel rollout',4,'8-12'],['Decline sit-up',4,'12-15'],['V-up',4,'12-15'],['Hollow hold',4,'45s']]],
+Chest:[[['Converging chest press',3,'10-12'],['Incline chest press machine',3,'10-12'],['Pec deck',3,'12-15'],['Incline push-up',2,'8-12']],
+ [['Smith bench press',4,'8-10'],['Smith incline press',3,'8-12'],['Dumbbell bench press',3,'8-12'],['Cable crossover',3,'12-15'],['Push-up',3,'10-20']],
+ [['Barbell bench press',5,'5-8'],['Weighted dip',4,'6-10'],['Incline dumbbell press',4,'8-10'],['Chest fly',4,'12-15'],['Decline push-up',4,'15-25']]],
+Arms:[[['Preacher curl machine',3,'10-12'],['Triceps press machine',3,'10-12'],['Cable curl',3,'12-15'],['Triceps pushdown',3,'12-15']],
+ [['Biceps curl',4,'8-12'],['Cable overhead extension',4,'10-15'],['Hammer curl',3,'10-12'],['Overhead triceps extension',3,'10-12']],
+ [['Close-grip bench press',4,'6-8'],['Chin-up',4,'6-10'],['Skull crusher',4,'8-10'],['Barbell curl',4,'6-8'],['Diamond push-up',4,'12-20']]],
+Shoulders:[[['Converging shoulder press',3,'10-12'],['Lateral raise machine',3,'12-15'],['Reverse pec deck',3,'12-15']],
+ [['Dumbbell shoulder press',4,'8-10'],['Smith shoulder press',3,'8-10'],['Cable lateral raise',4,'12-15'],['Face pull',3,'12-15']],
+ [['Barbell overhead press',5,'5-8'],['Handstand push-up',4,'5-10'],['Lateral raise',5,'12-15'],['Pike push-up',4,'8-15']]],
+Back:[[['Converging pulldown',3,'10-12'],['Chest-supported row machine',3,'10-12'],['Seated cable row',3,'10-12'],['Back extension',2,'10-15']],
+ [['Lat pulldown',4,'8-10'],['T-bar row',4,'8-10'],['Dumbbell row',3,'8-12'],['Straight-arm pulldown',3,'12-15']],
+ [['Deadlift',4,'4-6'],['Weighted pull-up',5,'5-8'],['Barbell row',4,'6-8'],['Pull-up',3,'8-15']]],
+Legs:[[['Leg press',3,'10-12'],['Leg extension',3,'12-15'],['Leg curl',3,'12-15'],['Standing calf machine',3,'12-15']],
+ [['Smith squat',4,'8-10'],['Romanian deadlift',3,'8-10'],['Split squat',3,'8-10'],['Hip thrust machine',3,'10-12'],['Seated calf raise',4,'12-15']],
+ [['Back squat',5,'5-8'],['Front squat',4,'6-8'],['Bulgarian split squat',4,'8-10'],['Nordic curl',4,'5-8'],['Pistol squat',3,'5-8'],['Calf raise',5,'10-15']]],
+'Full body':[[['Leg press',3,'10-12'],['Converging chest press',3,'10-12'],['Seated cable row',3,'10-12'],['Converging shoulder press',2,'10-12'],['Plank',3,'30s']],
+ [['Goblet squat',3,'10-12'],['Dumbbell bench press',3,'8-12'],['Dumbbell row',3,'8-12'],['Romanian deadlift',3,'8-10'],['Dumbbell shoulder press',3,'8-10']],
+ [['Deadlift',4,'4-6'],['Thruster',4,'6-10'],['Weighted pull-up',4,'5-8'],['Barbell bench press',4,'5-8'],['Kettlebell swing',4,'15-20'],['Ab wheel rollout',4,'8-12']]]};
+const mins=x=>Math.round(x.reduce((a,[n,s])=>a+s*(40+(HEAVY.has(n)?120:60)),0)/60);
+let pick=null;
 function today(){
- const p=plan(),i=dayI(),mon=monday(),ex=swapped(p,p.days[i]);
- return`${btn('start','','Start workout','go big')}
- <div style="margin:10px 0 18px">${groups(ex.map(e=>e[0])).map(([m,is])=>`<div class="item"><b>${m}</b><div class="dim">${is.map(q=>esc(ex[q][0])).join(', ')}</div></div>`).join('')}</div>
- ${more('days','Choose another day',`<div class="chips" style="margin:10px 0">${p.days.map((d,j)=>`<button data-a="day" data-v="${j}" aria-pressed="${i===j}">${esc(d.name)}${S.log.some(s=>s.at>=mon&&s.name===d.name)?' <span aria-label="done this week">✓</span>':''}</button>`).join('')}</div>`)}`}
+ const p=plan(),i=dayI(),mon=monday(),m=LIB[S.mg]?S.mg:'Chest';
+ if(pick!==null){const x=LIB[m][pick];return`${btn('startlib','','Start','go big')}
+ ${x.map(([n,q,z])=>`<div class="xr two">${figBox(n)}<span><b>${n}</b><br><span class="dim">${q} sets of ${show(z)}</span></span></div>`).join('')}
+ ${btn('back','','Back','big')}`}
+ return`${btn('start','','Start '+esc(p.days[i].name),'go big')}
+ ${more('days','Choose another day',`<div class="chips" style="margin:10px 0">${p.days.map((d,j)=>`<button data-a="day" data-v="${j}" aria-pressed="${i===j}">${esc(d.name)}${S.log.some(s=>s.at>=mon&&s.name===d.name)?' <span aria-label="done this week">✓</span>':''}</button>`).join('')}</div>`)}
+ <h2 style="margin:26px 0 12px">Train one muscle</h2>
+ <div class="pills" role="group" aria-label="Muscle">${Object.keys(LIB).map(k=>`<button data-a="mg" data-v="${k}" aria-pressed="${k===m}">${k}</button>`).join('')}</div>
+ ${LIB[m].map((x,j)=>`<button class="lv-row" data-a="pick" data-v="${j}">${figBox(x[0][0])}<span><b>${LEVELS[j]}</b><span class="dim">${x.length} exercises, ${mins(x)} min</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}`}
 function live(){
  const L=S.live,add=`<div class="row" style="margin:10px 0"><input id="newex" style="flex:1 1 160px" aria-label="Exercise to add" placeholder="Add an exercise" maxlength="60" list="names">${btn('addex','','Add')}</div><datalist id="names">${Object.keys(TIPS).map(n=>`<option value="${n}">`).join('')}</datalist>`,
   quit=ask==='quit'?sure('quit','Throw away this workout?','quit','','Throw away'):btn('ask','quit','Cancel workout','danger'),G=liveG();
  if(!G.length)return`<p>No exercises left.</p>${add}${quit}`;
  const at=Math.max(0,G.findIndex(g=>g[0]===L.mus)),[m,is]=G[at],all=L.ex.every(exDone),next=G[at+1]||G.find(g=>!musDone(g[1])),end=all||!G[at+1]&&(!next||next[0]===m);
- return`<div class="chips" role="group" aria-label="Muscles" style="margin-bottom:6px">${G.map(([n,q])=>`<button data-a="goto" data-v="${n}" aria-pressed="${n===m}">${n}${musDone(q)?' ✓':''}</button>`).join('')}</div>
+ return`${G.length<2?'':`<div class="chips" role="group" aria-label="Muscles" style="margin-bottom:6px">${G.map(([n,q])=>`<button data-a="goto" data-v="${n}" aria-pressed="${n===m}">${n}${musDone(q)?' ✓':''}</button>`).join('')}</div>`}
  ${is.map(i=>{const e=L.ex[i],k=figKey[e.name.trim().toLowerCase()],h=push(e.name);return`<div class="xr">${k?figBox(k):'<span></span>'}<b>${esc(e.name)}</b><button class="box" data-a="tick" data-v="${i}" aria-pressed="${exDone(e)}" aria-label="${esc(e.name)} done">${check}</button></div>
  <details class="xd" data-k="how${esc(e.name)}"><summary>How to do it</summary>${k?figBox(k):''}<p><b>${e.n} sets of ${esc(show(e.reps))}.</b> ${h}</p>${TIPS[e.name]?`<p>${TIPS[e.name]}</p>`:''}${vid(e.name)}${more('swap'+e.name,'Swap exercise',swapList(i,e.name,L.ex.map(x=>x.name)))}${btn('cutex',i,'Skip exercise','text danger')}</details>`}).join('')}
  <div style="margin:20px 0 12px">${end?btn('finish','','Finish workout','go big'):btn('goto',next[0],'Next: '+next[0].toLowerCase(),'go big')}</div>
@@ -576,7 +675,7 @@ document.addEventListener('visibilitychange',awake);
 const newId=()=>'my'+Date.now().toString(36);
 const good=o=>o&&typeof o==='object'&&Array.isArray(o.log)&&Array.isArray(o.own)&&o.log.every(s=>s&&s.at&&Array.isArray(s.ex)&&s.ex.every(e=>Array.isArray(e.sets)))&&(!o.food||typeof o.food==='object'&&Object.values(o.food).every(Array.isArray))&&(!o.myfood||Array.isArray(o.myfood))&&o.own.every(p=>Array.isArray(p.days)&&p.days.length&&p.days.every(d=>Array.isArray(d.ex)));
 const A={
- tab:v=>{tab=v;scrollTo(0,0)},ask:v=>{ask=v;return 1},
+ tab:v=>{tab=v;pick=null;scrollTo(0,0)},ask:v=>{ask=v;return 1},
  form:v=>{const[k,x]=v.split('|');S.form[k]=x},target:()=>{setT=true;scrollTo(0,0)},nogoal:()=>{S.goal=null;S.noGoal=true;setT=false;scrollTo(0,0)},
  calc:()=>{const f=S.form,lb=S.unit==='lb',age=num(f.age),h=num(f.ht)*(lb?2.54:1),w=num(f.wt)*(lb?.45359237:1);
   if(!f.sex||!f.act||!f.aim){toast('Pick an answer in every row');return}
@@ -599,6 +698,8 @@ const A={
  copyday:()=>{const d=fdate();d.setDate(d.getDate()-1);const l=S.food[dkey(d)];if(!l?.length){toast('Nothing was logged the day before');return}const k=dkey(fdate());S.food[k]=structuredClone(l);toast('Day copied',()=>{delete S.food[k]})},
  day:v=>{S.next[plan().id]=+v},
  use:v=>{S.plan=v;tab='today';scrollTo(0,0);if(S.live)toast('Finish the current workout first. The new plan comes next.')},
+ mg:v=>{S.mg=v},pick:v=>{if(!LIB[S.mg])S.mg='Chest';pick=+v;scrollTo(0,0)},back:()=>{pick=null;scrollTo(0,0)},
+ startlib:()=>{S.live={plan:'lib',lvl:pick,mg:S.mg,name:S.mg+', '+LEVELS[pick].toLowerCase(),at:Date.now(),ex:LIB[S.mg][pick].map(([name,n,reps])=>({name,reps,orig:name,n,ok:false,sets:[]}))};pick=null;scrollTo(0,0)},
  start:()=>{const p=plan(),i=dayI(),d=p.days[i];S.live={plan:p.id,i,name:d.name,at:Date.now(),ex:swapped(p,d).map(([name,s,reps,orig])=>({name,reps,orig,n:s,ok:false,sets:[]}))};scrollTo(0,0)},
  swap:v=>{const[i,n]=v.split('|'),L=S.live,e=L.ex[i],before=structuredClone(L.ex),p=plans().find(p=>p.id===L.plan),d=p?.days[L.i],k=d&&e.orig&&swapKey(p,d,e.orig),was=S.swaps[k];
   L.ex[i]={name:n,reps:repsFor(n,e.reps),orig:e.orig,n:e.n,ok:false,sets:[]};
@@ -609,7 +710,7 @@ const A={
  addex:()=>{const n=$('newex').value.trim();if(!n){toast('Type an exercise name first');return}S.live.ex.push({name:n,reps:'8-12',n:3,ok:false,sets:[]});S.live.mus=groups([n])[0][0];scrollTo(0,0)},
  finish:()=>{const L=S.live,ex=L.ex.map(e=>({name:e.name,reps:e.reps,ok:e.ok,sets:e.sets.map(x=>({w:num(x.w),r:Math.round(num(x.r))}))})).filter(e=>e.ok||e.sets.length);
   if(!ex.length){toast('Tick at least one exercise first');return}
-  S.log.unshift({at:Date.now(),name:L.name,unit:S.unit,min:Math.max(1,Math.round((Date.now()-L.at)/60000)),ex});S.next[L.plan]=L.i+1;S.live=null;tab='history';scrollTo(0,0);toast('Workout saved')},
+  S.log.unshift({at:Date.now(),name:L.name,unit:S.unit,min:Math.max(1,Math.round((Date.now()-L.at)/60000)),ex});if(L.lvl===undefined)S.next[L.plan]=L.i+1;S.live=null;tab='history';scrollTo(0,0);toast('Workout saved')},
  quit:()=>{S.live=null;scrollTo(0,0)},
  del:v=>{const i=S.log.findIndex(s=>s.at==v),[s]=S.log.splice(i,1);toast('Workout deleted',()=>S.log.splice(i,0,s))},
  edit:v=>{const p=plans().find(p=>p.id===v),own=S.own.some(p=>p.id===v);S.draft=p?{...structuredClone(p),id:own?v:newId(),name:own?p.name:'My '+p.name.toLowerCase()}:{id:newId(),name:'My plan',days:[{name:'Day 1',ex:[['',3,'8-12']]}]};S.draft.about='Your own plan.';scrollTo(0,0)},
@@ -634,6 +735,7 @@ document.addEventListener('input',e=>{const[k,i,j]=e.target.id.split('-'),v=e.ta
  
  if(k==='f')S.form[i]=v;else if(k==='pn')S.draft.name=v;else if(k==='dn')S.draft.days[i].name=v;else if(/^e\d$/.test(k))S.draft.days[i].ex[j][k[1]]=v;else return;save()});
 draw();awake();
+fetch('pics.json').then(x=>x.ok?x.json():Promise.reject()).then(x=>{PICS=x},()=>{picsOff=true}).then(()=>{if(tab==='today')draw()});
 if(self===window.top){try{navigator.storage?.persist?.()}catch(e){}if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
