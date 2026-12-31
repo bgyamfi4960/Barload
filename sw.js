@@ -1,5 +1,5 @@
 // Keeps the app on the phone so it opens with no internet.
-const CACHE = 'barload-27';
+const CACHE = 'barload-28';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Skip the browser's own short-term copy, so an update never saves old files.
 const fresh = f => new Request(f, { cache: 'reload' });

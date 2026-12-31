@@ -732,7 +732,9 @@ function foodV(){
 const key0=()=>dkey(new Date()),dnum=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kday=n=>new Date(n*864e5).toISOString().slice(0,10);
 const dayNo=()=>S.year?Math.max(1,dnum(key0())-dnum(S.year.start)+1):0,count=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
 const trained=()=>new Set(S.log.map(x=>dkey(new Date(x.at))));
-function checkIn(){S.year??={start:key0()};const k=key0();if(!S.days[k]){S.days[k]=1;save()}if(dayNo()>365&&!S.live&&wp===null)wp=0}
+// Everyone who began in the last days of 2026 starts their 365 days again on 1 January 2027. Workouts and food stay.
+const NEWDAY1='2027-01-01';
+function checkIn(){S.year??={start:key0()};const k=key0();if(k>=NEWDAY1&&S.year.start<NEWDAY1){S.year={start:NEWDAY1};S.days=Object.fromEntries(Object.entries(S.days).filter(([d])=>d>=NEWDAY1));save()}if(!S.days[k]){S.days[k]=1;save()}if(dayNo()>365&&!S.live&&wp===null)wp=0}
 function streak(){let n=dnum(key0()),c=0;while(S.days[kday(n)]){c++;n--}return c}
 let wp=null; // which page of the year wrap is showing
 function stripV(){const c=streak();return`<button class="strip" data-a="tab" data-v="history" aria-label="${c} day streak. Open the tracker"><span class="num">${c}</span><b>day streak</b></button>`}
